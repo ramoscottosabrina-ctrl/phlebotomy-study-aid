@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Phlebotomy Medical Terminology Study Aid</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f6f9;color:#222;min-height:100vh}
+header{background:#2E4057;color:#fff;padding:1.2rem 1.5rem;text-align:center}
+header h1{font-size:1.6rem;font-weight:600;margin-bottom:4px}
+header p{font-size:0.9rem;opacity:0.8}
+.tabs{display:flex;gap:8px;padding:1rem 1.5rem;background:#fff;border-bottom:1px solid #ddd;flex-wrap:wrap}
+.tab{padding:8px 18px;border:1px solid #ccc;border-radius:20px;font-size:14px;cursor:pointer;background:#fff;color:#555;transition:all 0.15s}
+.tab.active{background:#2E4057;color:#fff;border-color:#2E4057}
+.tab:hover:not(.active){background:#f0f0f0}
+.section{display:none;padding:1.5rem}
+.section.active{display:block}
+.search{width:100%;max-width:480px;padding:10px 14px;border:1px solid #ccc;border-radius:8px;font-size:15px;margin-bottom:1.2rem;display:block}
+.search:focus{outline:2px solid #2E4057;border-color:#2E4057}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.card{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:14px;border-left-width:4px}
+.card-root{border-left-color:#0F6E56}
+.card-prefix{border-left-color:#3C3489}
+.card-suffix{border-left-color:#633806}
+.card-abbrev{border-left-color:#0C447C}
+.badge{display:inline-block;font-size:11px;padding:2px 10px;border-radius:20px;margin-bottom:6px;font-weight:600;letter-spacing:0.03em}
+.badge-root{background:#E1F5EE;color:#0F6E56}
+.badge-prefix{background:#EEEDFE;color:#3C3489}
+.badge-suffix{background:#FAEEDA;color:#633806}
+.badge-abbrev{background:#E6F1FB;color:#0C447C}
+.term{font-size:15px;font-weight:600;color:#111;margin-bottom:4px}
+.meaning{font-size:13px;color:#555}
+.no-results{text-align:center;color:#888;padding:2rem;font-size:15px}
+.fc-wrap{max-width:520px;margin:0 auto;text-align:center}
+.fc-filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:1.5rem}
+.fc-f{padding:7px 16px;border:1px solid #ccc;border-radius:20px;font-size:13px;cursor:pointer;background:#fff;color:#555}
+.fc-f.active{background:#2E4057;color:#fff;border-color:#2E4057}
+.flashcard{background:#fff;border:1px solid #ddd;border-radius:14px;padding:2.5rem 2rem;min-height:180px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,0.06);transition:transform 0.1s}
+.flashcard:hover{transform:scale(1.01)}
+.fc-type{font-size:12px;color:#888;font-weight:600;letter-spacing:0.06em;text-transform:uppercase}
+.fc-term{font-size:2rem;font-weight:700;color:#2E4057}
+.fc-answer{font-size:1.1rem;color:#0F6E56;font-weight:600;margin-top:8px;display:none}
+.fc-answer.show{display:block}
+.fc-hint{font-size:12px;color:#aaa;margin-top:6px}
+.fc-progress{font-size:13px;color:#888;margin:0.75rem 0}
+.fc-btns{display:flex;gap:12px;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+.fc-btns button{padding:9px 22px;border:1px solid #ccc;border-radius:8px;cursor:pointer;background:#fff;font-size:14px;color:#333}
+.fc-btns button:hover{background:#f0f0f0}
+.dnu-table{width:100%;border-collapse:collapse;font-size:14px}
+.dnu-table th{background:#2E4057;color:#fff;padding:10px 14px;text-align:left;font-weight:600}
+.dnu-table td{padding:10px 14px;border-bottom:1px solid #eee;vertical-align:top}
+.dnu-table tr:nth-child(even) td{background:#fafafa}
+.bad{color:#A32D2D;font-weight:600}
+.good{color:#0F6E56;font-weight:600}
+.risk{color:#555;font-size:13px}
+.tip{background:#E1F5EE;border-left:4px solid #0F6E56;padding:12px 16px;border-radius:6px;font-size:14px;color:#0F6E56;margin-top:1.5rem}
+footer{text-align:center;padding:1.5rem;font-size:13px;color:#aaa;border-top:1px solid #eee;margin-top:2rem}
+@media(max-width:600px){header h1{font-size:1.2rem}.fc-term{font-size:1.5rem}.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Medical Terminology Study Aid</h1>
+  <p>IET Phlebotomy Program &nbsp;·&nbsp; Seminole State College</p>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('browse',this)">Browse All</button>
+  <button class="tab" onclick="switchTab('flashcards',this)">Flashcards</button>
+  <button class="tab" onclick="switchTab('dnuse',this)">"Do Not Use" List</button>
+</div>
+
+<div id="browse" class="section active">
+  <input class="search" type="text" placeholder="Search any term or meaning..." oninput="filterCards(this.value)" />
+  <div class="grid" id="cardGrid"></div>
+  <p class="no-results" id="noResults" style="display:none">No matches found.</p>
+</div>
+
+<div id="flashcards" class="section">
+  <div class="fc-wrap">
+    <div class="fc-filters">
+      <button class="fc-f active" onclick="setFC('all',this)">All</button>
+      <button class="fc-f" onclick="setFC('root',this)">Roots</button>
+      <button class="fc-f" onclick="setFC('prefix',this)">Prefixes</button>
+      <button class="fc-f" onclick="setFC('suffix',this)">Suffixes</button>
+      <button class="fc-f" onclick="setFC('abbrev',this)">Abbreviations</button>
+    </div>
+    <div class="flashcard" onclick="reveal()" id="fc">
+      <span class="fc-type" id="fcType">-</span>
+      <span class="fc-term" id="fcTerm">-</span>
+      <span class="fc-answer" id="fcAnswer">-</span>
+      <span class="fc-hint" id="fcHint">tap to reveal meaning</span>
+    </div>
+    <p class="fc-progress" id="fcProg"></p>
+    <div class="fc-btns">
+      <button onclick="next()">Next →</button>
+      <button onclick="initFC()">Shuffle</button>
+    </div>
+  </div>
+</div>
+
+<div id="dnuse" class="section">
+  <p style="margin-bottom:1rem;font-size:14px;color:#555">The Joint Commission prohibits these abbreviations to reduce medication errors. Know them for the NHA CPT exam.</p>
+  <table class="dnu-table">
+    <thead><tr><th>Do Not Write</th><th>Risk</th><th>Write Instead</th></tr></thead>
+    <tbody>
+      <tr><td class="bad">IU</td><td class="risk">Mistaken for IV or the number 10</td><td class="good">International Unit</td></tr>
+      <tr><td class="bad">MS, MSO₄, MgSO₄</td><td class="risk">Morphine sulfate and magnesium sulfate confused for each other</td><td class="good">Morphine sulfate / Magnesium sulfate</td></tr>
+      <tr><td class="bad">qd, q.d., QD</td><td class="risk">Confused with each other or with qid</td><td class="good">Daily</td></tr>
+      <tr><td class="bad">qhs</td><td class="risk">Misread as qhr (every hour)</td><td class="good">Nightly</td></tr>
+      <tr><td class="bad">qod, q.o.d., QOD</td><td class="risk">Confused with q.i.d.</td><td class="good">Every other day</td></tr>
+      <tr><td class="bad">Trailing zero (X.0 mg)</td><td class="risk">Decimal point overlooked</td><td class="good">X mg</td></tr>
+      <tr><td class="bad">Lack of leading zero (.X mg)</td><td class="risk">Decimal point overlooked</td><td class="good">0.X mg</td></tr>
+      <tr><td class="bad">U, u</td><td class="risk">Mistaken for 4, cc, or 0</td><td class="good">Unit</td></tr>
+    </tbody>
+  </table>
+  <p class="tip">💡 Study tip: On the NHA CPT exam, if you see any of these abbreviations in a question, flag them — they represent unsafe practice.</p>
+</div>
+
+<footer>Seminole State College &nbsp;·&nbsp; IET Phlebotomy Program &nbsp;·&nbsp; Built with GitHub Pages</footer>
+
+<script>
+const data=[
+  {type:'root',term:'adip',meaning:'Fat'},{type:'root',term:'aer',meaning:'Air'},{type:'root',term:'angi',meaning:'Vessel'},
+  {type:'root',term:'arteri',meaning:'Artery'},{type:'root',term:'arthr',meaning:'Joint'},{type:'root',term:'bili',meaning:'Bile'},
+  {type:'root',term:'bronch',meaning:'Bronchus'},{type:'root',term:'bucc',meaning:'Cheek'},{type:'root',term:'carcin',meaning:'Cancer'},
+  {type:'root',term:'cephal',meaning:'Head'},{type:'root',term:'chondr',meaning:'Cartilage'},{type:'root',term:'crani',meaning:'Skull'},
+  {type:'root',term:'crin',meaning:'To secrete'},{type:'root',term:'cry',meaning:'Cold'},{type:'root',term:'cyan',meaning:'Blue'},
+  {type:'root',term:'cyst',meaning:'Bladder'},{type:'root',term:'cyt',meaning:'Cell'},{type:'root',term:'derm',meaning:'Skin'},
+  {type:'root',term:'encephal',meaning:'Brain'},{type:'root',term:'enter',meaning:'Intestines'},{type:'root',term:'erythr',meaning:'Red'},
+  {type:'root',term:'gastr',meaning:'Stomach'},{type:'root',term:'gluc / glyc',meaning:'Sugar; glucose'},{type:'root',term:'hem / hemat',meaning:'Blood'},
+  {type:'root',term:'hist',meaning:'Tissue'},{type:'root',term:'later',meaning:'Side'},{type:'root',term:'leuk',meaning:'White'},
+  {type:'root',term:'lip',meaning:'Fat'},{type:'root',term:'melan',meaning:'Black'},{type:'root',term:'my',meaning:'Muscle'},
+  {type:'prefix',term:'a- / an-',meaning:'Without'},{type:'prefix',term:'aniso-',meaning:'Unequal'},{type:'prefix',term:'ante-',meaning:'Before; in front of'},
+  {type:'prefix',term:'anti-',meaning:'Against'},{type:'prefix',term:'bi-',meaning:'Two'},{type:'prefix',term:'brady-',meaning:'Slow'},
+  {type:'prefix',term:'circum-',meaning:'Around'},{type:'prefix',term:'di-',meaning:'Two; twice'},{type:'prefix',term:'dys-',meaning:'Bad; difficult'},
+  {type:'prefix',term:'endo-',meaning:'Within; inner'},{type:'prefix',term:'epi-',meaning:'On; over; upon'},{type:'prefix',term:'extra-',meaning:'Outside'},
+  {type:'prefix',term:'hemi-',meaning:'Half'},{type:'prefix',term:'homo-',meaning:'Same'},{type:'prefix',term:'hyper-',meaning:'Excessive; high'},
+  {type:'prefix',term:'hypo-',meaning:'Deficient; low'},{type:'prefix',term:'intra-',meaning:'Within'},{type:'prefix',term:'macro-',meaning:'Large'},
+  {type:'prefix',term:'mega-',meaning:'Large'},{type:'prefix',term:'micro-',meaning:'Small'},{type:'prefix',term:'mono-',meaning:'One'},
+  {type:'prefix',term:'peri-',meaning:'Around'},{type:'prefix',term:'post-',meaning:'After'},{type:'prefix',term:'pre-',meaning:'Before'},
+  {type:'prefix',term:'semi-',meaning:'Half'},{type:'prefix',term:'super-',meaning:'Above; upper'},{type:'prefix',term:'supra-',meaning:'Above'},
+  {type:'prefix',term:'tachy-',meaning:'Fast; rapid'},{type:'prefix',term:'trans-',meaning:'Across; through'},{type:'prefix',term:'tri-',meaning:'Three'},
+  {type:'suffix',term:'-ac / -al',meaning:'Pertaining to'},{type:'suffix',term:'-algia',meaning:'Pain'},{type:'suffix',term:'-blast',meaning:'Immature cell'},
+  {type:'suffix',term:'-centesis',meaning:'Puncture; aspiration of'},{type:'suffix',term:'-cyte',meaning:'Cell'},{type:'suffix',term:'-ectomy',meaning:'Excision; removal'},
+  {type:'suffix',term:'-emia',meaning:'Blood condition'},{type:'suffix',term:'-ia',meaning:'State or condition'},{type:'suffix',term:'-oma',meaning:'Tumor'},
+  {type:'suffix',term:'-osis',meaning:'Condition; abnormal process'},{type:'suffix',term:'-ous / -us',meaning:'Pertaining to'},{type:'suffix',term:'-pathy',meaning:'Disease'},
+  {type:'suffix',term:'-penia',meaning:'Deficiency'},{type:'suffix',term:'-plegia',meaning:'Paralysis; stroke'},{type:'suffix',term:'-pnea',meaning:'Breathing'},
+  {type:'suffix',term:'-poiesis',meaning:'Formation'},{type:'suffix',term:'-rhea / -rrhea',meaning:'Flow'},{type:'suffix',term:'-scope',meaning:'Instrument for viewing'},
+  {type:'suffix',term:'-scopy',meaning:'Examination of'},{type:'suffix',term:'-spasm',meaning:'Involuntary muscle movement'},{type:'suffix',term:'-tomy',meaning:'Cutting; incision'},
+  {type:'abbrev',term:'ABGs',meaning:'Arterial blood gases'},{type:'abbrev',term:'ABO',meaning:'Blood group system'},{type:'abbrev',term:'a.c.',meaning:'Before meals'},
+  {type:'abbrev',term:'b.i.d.',meaning:'Twice a day'},{type:'abbrev',term:'bili',meaning:'Bilirubin'},{type:'abbrev',term:'BMP',meaning:'Basic metabolic profile'},
+  {type:'abbrev',term:'BUN',meaning:'Blood urea nitrogen'},{type:'abbrev',term:'CBC',meaning:'Complete blood count'},{type:'abbrev',term:'C&S',meaning:'Culture and sensitivity'},
+  {type:'abbrev',term:'CSF',meaning:'Cerebrospinal fluid'},{type:'abbrev',term:'Diff',meaning:'Differential count'},{type:'abbrev',term:'DOB',meaning:'Date of birth'},
+  {type:'abbrev',term:'Dx',meaning:'Diagnosis'},{type:'abbrev',term:'FBS',meaning:'Fasting blood sugar'},{type:'abbrev',term:'GTT',meaning:'Glucose tolerance test'},
+  {type:'abbrev',term:'HCG',meaning:'Human chorionic gonadotropin'},{type:'abbrev',term:'Hct',meaning:'Hematocrit'},{type:'abbrev',term:'HGB / hgb',meaning:'Hemoglobin'},
+  {type:'abbrev',term:'h.s.',meaning:'At bedtime'},{type:'abbrev',term:'LDL',meaning:'Low-density lipoprotein'},{type:'abbrev',term:'NPO',meaning:'Nothing by mouth'},
+  {type:'abbrev',term:'OGTT',meaning:'Oral glucose tolerance test'},{type:'abbrev',term:'p.c.',meaning:'After meals'},{type:'abbrev',term:'PKU',meaning:'Phenylketonuria'},
+  {type:'abbrev',term:'PRN',meaning:'As necessary'},{type:'abbrev',term:'PSA',meaning:'Prostate-specific antigen'},{type:'abbrev',term:'PT',meaning:'Prothrombin time'},
+  {type:'abbrev',term:'QNS',meaning:'Quantity not sufficient'},{type:'abbrev',term:'RBC',meaning:'Red blood cell'},{type:'abbrev',term:'sed rate / ESR',meaning:'Erythrocyte sedimentation rate'},
+  {type:'abbrev',term:'STAT',meaning:'Immediately'},{type:'abbrev',term:'T&C',meaning:'Type and crossmatch'},{type:'abbrev',term:'TSH',meaning:'Thyroid-stimulating hormone'},
+  {type:'abbrev',term:'UA',meaning:'Urinalysis'},{type:'abbrev',term:'UTI',meaning:'Urinary tract infection'},{type:'abbrev',term:'WBC',meaning:'White blood count'},
+  {type:'abbrev',term:'y/o',meaning:'Years old'}
+];
+
+const labels={root:'Root',prefix:'Prefix',suffix:'Suffix',abbrev:'Abbreviation'};
+const grid=document.getElementById('cardGrid');
+const noRes=document.getElementById('noResults');
+
+function renderCards(items){
+  grid.innerHTML=items.map(d=>`<div class="card card-${d.type}"><span class="badge badge-${d.type}">${labels[d.type]}</span><div class="term">${d.term}</div><div class="meaning">${d.meaning}</div></div>`).join('');
+  noRes.style.display=items.length?'none':'block';
+}
+renderCards(data);
+
+function filterCards(q){
+  const s=q.toLowerCase();
+  renderCards(s?data.filter(d=>d.term.toLowerCase().includes(s)||d.meaning.toLowerCase().includes(s)):data);
+}
+
+function switchTab(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='flashcards') initFC();
+}
+
+let deck=[],idx=0,fcFilter='all';
+
+function setFC(f,btn){
+  fcFilter=f;
+  document.querySelectorAll('.fc-f').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  initFC();
+}
+
+function initFC(){
+  deck=fcFilter==='all'?[...data]:data.filter(d=>d.type===fcFilter);
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+  idx=0;showCard();
+}
+
+function showCard(){
+  if(!deck.length)return;
+  const c=deck[idx];
+  document.getElementById('fcType').textContent=labels[c.type];
+  document.getElementById('fcTerm').textContent=c.term;
+  document.getElementById('fcAnswer').textContent=c.meaning;
+  document.getElementById('fcAnswer').classList.remove('show');
+  document.getElementById('fcHint').style.display='block';
+  document.getElementById('fcProg').textContent=`Card ${idx+1} of ${deck.length}`;
+}
+
+function reveal(){
+  document.getElementById('fcAnswer').classList.add('show');
+  document.getElementById('fcHint').style.display='none';
+}
+
+function next(){idx=(idx+1)%deck.length;showCard();}
+
+initFC();
+</script>
+</body>
+</html>
